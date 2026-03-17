@@ -10,55 +10,128 @@
 - [ ] Sign in with your Anthropic account when prompted
 
 ## 3. Clone the Team Repositories
-- [ ] Clone the relevant repos into `~/Documents/Github/`
-- [ ] Ask your manager which repos you need access to
-
-## 4. Set Up Google Drive MCP
-This connects Claude to our shared Google Drive so you can work with docs, sheets, and folders directly.
-
-### 4a. Get OAuth Credentials
-- [ ] Ask your manager for the `gcp-oauth.keys.json` credentials file
-- [ ] Create the config directory:
+- [ ] Install GitHub CLI if you don't have it: `brew install gh`
+- [ ] Authenticate: `gh auth login`
+- [ ] Create the repos directory: `mkdir -p ~/Documents/Github`
+- [ ] Clone the repos you need (ask your manager which apply to your role):
   ```bash
-  mkdir -p ~/.config/google-drive-mcp
+  cd ~/Documents/Github
+  gh repo clone Grow-Profit-Ads/fulfillment
+  gh repo clone Grow-Profit-Ads/operations
+  gh repo clone Grow-Profit-Ads/sales
+  gh repo clone Grow-Profit-Ads/team
+  gh repo clone Grow-Profit-Ads/our-marketing
+  gh repo clone Grow-Profit-Ads/onboarding
   ```
-- [ ] Place the credentials file at:
+
+---
+
+## MCP Setup
+
+MCPs connect Claude directly to our tools. Run each setup command in your terminal.
+
+> **Tip:** After adding all MCPs, run this once to verify everything connected:
+> ```bash
+> ~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude mcp list
+> ```
+> Then reload VS Code: `Cmd+Shift+P` → `Developer: Reload Window`
+
+---
+
+## 4. Google Drive MCP
+Connects Claude to our shared Google Drive (docs, sheets, folders).
+
+> Each person authenticates with their own Google account. You'll only see files your account has access to — ask your manager to add you to the shared drive if needed.
+
+### 4a. Get the credentials file
+- [ ] Ask your manager for the `gcp-oauth.keys.json` file
+- [ ] Save it to:
   ```
   ~/.config/google-drive-mcp/gcp-oauth.keys.json
   ```
+  (create the folder if it doesn't exist: `mkdir -p ~/.config/google-drive-mcp`)
 
-### 4b. Authenticate
-- [ ] Run the auth flow (this will open a browser window):
+### 4b. Authenticate with your Google account
+- [ ] Run (this will open a browser window):
   ```bash
   npx @piotr-agier/google-drive-mcp auth
   ```
-- [ ] Sign in with your Google account and grant the requested permissions
-- [ ] You should see a **"Success"** message in the terminal
+- [ ] Sign in with your **Grow Profit Google account** and grant permissions
+- [ ] You should see a **Success** message in the terminal
 
-### 4c. Register the MCP Server
-- [ ] Run the following command to add the server globally:
+### 4c. Register the MCP server
+- [ ] Run:
   ```bash
   ~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude mcp add --scope user gdrive -- npx -y @piotr-agier/google-drive-mcp
   ```
-- [ ] Verify it connected:
+
+---
+
+## 5. Slack MCP
+Connects Claude to our Slack workspace so it can read channels and send messages.
+
+> Everyone uses the same bot token — ask your manager for it.
+
+- [ ] Run (replace `<token>` with the token your manager gives you):
   ```bash
-  ~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude mcp list
+  ~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude mcp add --scope user slack \
+    -e SLACK_MCP_XOXB_TOKEN=<token> \
+    -e SLACK_MCP_ADD_MESSAGE_TOOL=true \
+    -- /opt/homebrew/bin/node /opt/homebrew/lib/node_modules/slack-mcp-server/bin/index.js
   ```
-  You should see `gdrive: ... ✓ Connected`
+  > Note: Install the server first if needed: `npm install -g slack-mcp-server`
 
-### 4d. Reload VS Code
-- [ ] Open the command palette (`Cmd+Shift+P`) and run `Developer: Reload Window`
-- [ ] Test it by asking Claude: *"Search for [a folder name] in Google Drive"*
+---
 
-> **Note:** You will only see files and folders that your Google account has been granted access to. Contact your manager to be added to the shared drive.
+## 6. GoHighLevel MCP
+Connects Claude to our GHL CRM.
 
-## 5. Set Up GoHighLevel MCP
-- [ ] Ask your manager for the GHL API key and Location ID
-- [ ] Run:
+> Everyone uses the same API key — ask your manager for it.
+
+- [ ] Run (replace the placeholders with credentials from your manager):
   ```bash
   ~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude mcp add --scope user ghl \
-    -e GHL_API_KEY=<your-api-key> \
-    -e GHL_LOCATION_ID=<your-location-id> \
-    -- node ~/Documents/Github/fulfillment/internal-tools/ghl-mcp/build/index.js
+    -e GHL_API_KEY=<api-key> \
+    -e GHL_LOCATION_ID=<location-id> \
+    -- /opt/homebrew/bin/node ~/Documents/Github/fulfillment/internal-tools/ghl-mcp/build/index.js
   ```
-- [ ] Reload VS Code window and verify with `mcp list`
+
+---
+
+## 7. GitHub MCP
+Connects Claude to our GitHub org so it can read/write issues, PRs, and code.
+
+> Each person needs their own GitHub Personal Access Token.
+
+### 7a. Generate a token
+- [ ] Go to **GitHub → Settings → Developer Settings → Personal Access Tokens → Fine-grained tokens**
+- [ ] Click **Generate new token**
+- [ ] Set **Resource owner** to **Grow-Profit-Ads**
+- [ ] Set **Repository access** to **All repositories**
+- [ ] Under **Permissions**, enable:
+  - Issues → Read & Write
+  - Pull requests → Read & Write
+  - Contents → Read & Write
+  - Metadata → Read (required)
+- [ ] Copy the token (starts with `github_pat_`)
+
+### 7b. Register the MCP server
+- [ ] Run (replace `<token>` with your token):
+  ```bash
+  npm install -g @modelcontextprotocol/server-github
+
+  ~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude mcp add --scope user github \
+    -e GITHUB_PERSONAL_ACCESS_TOKEN=<token> \
+    -- /opt/homebrew/bin/node /opt/homebrew/lib/node_modules/@modelcontextprotocol/server-github/dist/index.js
+  ```
+
+---
+
+## 8. Final Verification
+- [ ] Run `~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude mcp list` — all servers should show `✓ Connected`
+- [ ] Reload VS Code: `Cmd+Shift+P` → `Developer: Reload Window`
+- [ ] Test each connection by asking Claude:
+  - *"Search for [folder name] in Google Drive"*
+  - *"Show me the last 5 messages in #general on Slack"*
+  - *"List repos in Grow-Profit-Ads on GitHub"*
+  - *"Look up [contact name] in GHL"*
