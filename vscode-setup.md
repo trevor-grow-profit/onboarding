@@ -127,11 +127,66 @@ Connects Claude to our GitHub org so it can read/write issues, PRs, and code.
 
 ---
 
-## 8. Final Verification
-- [ ] Run `~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude mcp list` — all servers should show `✓ Connected`
+## 8. OpenAI MCP
+Connects Claude to OpenAI — includes DALL-E 3 image generation and 200+ other tools.
+
+> Everyone uses the same API key — ask your manager for it.
+
+- [ ] Run (replace `<api-key>` with the key from your manager):
+  ```bash
+  npm install -g @robinson_ai_systems/openai-mcp
+
+  ~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude mcp add --scope user openai \
+    -e OPENAI_API_KEY=<api-key> \
+    -- /opt/homebrew/bin/node /opt/homebrew/lib/node_modules/@robinson_ai_systems/openai-mcp/build/index.js
+  ```
+
+---
+
+## 9. Ideogram MCP
+Connects Claude to Ideogram V2 for ad creatives with text and logos. This is a custom wrapper — not an npm package.
+
+> Ask your manager for the API key and to copy the server files to your machine.
+
+### 9a. Get the server files
+- [ ] Ask your manager to copy `~/.config/ideogram-mcp/` to your machine (contains `index.js` and `package.json`)
+- [ ] Install dependencies:
+  ```bash
+  cd ~/.config/ideogram-mcp && npm install
+  ```
+
+### 9b. Register the MCP server
+- [ ] Run (replace `<api-key>` with the Ideogram key from your manager):
+  ```bash
+  ~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude mcp add --scope user ideogram \
+    -e IDEOGRAM_API_KEY=<api-key> \
+    -- /opt/homebrew/bin/node /Users/$USER/.config/ideogram-mcp/index.js
+  ```
+
+---
+
+## 10. Replicate MCP
+Connects Claude to Replicate for photorealistic image generation with Flux.
+
+> Everyone uses the same API token — ask your manager for it.
+
+- [ ] Run (replace `<token>` with the token from your manager):
+  ```bash
+  npm install -g replicate-mcp
+
+  ~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude mcp add --scope user replicate \
+    -e REPLICATE_API_TOKEN=<token> \
+    -- /opt/homebrew/bin/node /opt/homebrew/lib/node_modules/replicate-mcp/dist/index.js
+  ```
+
+---
+
+## 11. Final Verification
+- [ ] Run `~/.vscode/extensions/anthropic.claude-code-*/resources/native-binary/claude mcp list` — all 7 servers should show `✓ Connected`
 - [ ] Reload VS Code: `Cmd+Shift+P` → `Developer: Reload Window`
 - [ ] Test each connection by asking Claude:
   - *"Search for [folder name] in Google Drive"*
   - *"Show me the last 5 messages in #general on Slack"*
   - *"List repos in Grow-Profit-Ads on GitHub"*
   - *"Look up [contact name] in GHL"*
+  - *"Generate an image of a mountain at sunset"* (tests DALL-E via OpenAI MCP)
